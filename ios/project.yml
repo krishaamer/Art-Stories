@@ -1,0 +1,42 @@
+# XcodeGen spec — run `xcodegen generate` in this directory to (re)create
+# ArtStories.xcodeproj. The project file itself is intentionally not committed;
+# this spec is the source of truth so the project is reproducible and diff-able.
+name: ArtStories
+options:
+  bundleIdPrefix: gallery.artstories
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  ArtStoriesKit:
+    path: ArtStoriesKit
+
+targets:
+  ArtStories:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: ArtStoriesKit
+    info:
+      path: App/ArtStories/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Art Stories
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: gallery.artstories.app
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.9"

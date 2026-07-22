@@ -1,0 +1,52 @@
+import SwiftUI
+import ArtStoriesKit
+
+/// Home screen: the masthead, a language switcher, and the grid of stories —
+/// the iOS counterpart of the web app's `/[locale]` page.
+struct StoryListView: View {
+    @EnvironmentObject private var model: AppModel
+
+    private let columns = [GridItem(.adaptive(minimum: 160), spacing: 16)]
+
+    var body: some View {
+        let strings = Strings.of(model.locale)
+
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    Text("Soia Atxi")
+                        .font(.system(size: 44, weight: .heavy, design: .serif))
+                        .foregroundStyle(Color.brand)
+                        .padding(.top, 8)
+
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        ForEach(model.store.stories(for: model.locale)) { project in
+                            NavigationLink(value: project) {
+                                StoryCard(project: project, base: model.contentBase)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+                .padding(.bottom, 32)
+            }
+            .navigationTitle(strings.siteTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Project.self) { project in
+                StoryDetailView(project: project)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Picker("Language", selection: $model.locale) {
+                        ForEach(model.store.availableLocales) { locale in
+                            Text(locale.displayName).tag(locale)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+        }
+        .tint(Color.brand)
+    }
+}
