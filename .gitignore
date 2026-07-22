@@ -1,4 +1,13 @@
+# next.js
+/.next/
+/out/
+/node_modules/
 
+# misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# legacy deployment config (kept out of the repo historically)
 settings.json
-
 mup.js

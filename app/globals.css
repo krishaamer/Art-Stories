@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Flood Std";
+  src: url("/fonts/FloodStd/FloodStd.woff2") format("woff2"),
+    url("/fonts/FloodStd/FloodStd.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Flood Std", "Noto Serif", serif;
+  --font-body: "Noto Serif", Georgia, serif;
+  --color-brand: #df0302;
+  --color-ink: #162225;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: #fff;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+
+/* Legacy story bodies mix markdown with raw HTML (iframes, images). */
+.prose-story {
+  font-size: 1.15rem;
+  line-height: 1.9;
+}
+.prose-story p {
+  margin: 1.25rem 0;
+}
+.prose-story a {
+  font-family: var(--font-display);
+  color: var(--color-brand);
+}
+.prose-story a:hover {
+  opacity: 0.7;
+}
+.prose-story img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+}
+.prose-story iframe {
+  max-width: 100%;
+  margin: 1rem auto;
+  display: block;
+  border: 0;
+}
+.prose-story blockquote {
+  border-left: 3px solid var(--color-brand);
+  padding-left: 1rem;
+  font-style: italic;
+  color: #555;
+}
