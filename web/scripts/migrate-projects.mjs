@@ -12,9 +12,10 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const source = join(root, "archive/meteor-app/public/projects.json");
-const target = join(root, "content/projects.json");
+const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(webRoot, "..");
+const source = join(repoRoot, "archive/meteor-app/public/projects.json");
+const target = join(webRoot, "content/projects.json");
 
 // Some file-collection ids in the export were never re-uploaded after a CMS
 // migration; point them at surviving copies of the same artwork.
