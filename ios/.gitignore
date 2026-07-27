@@ -7,3 +7,7 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 .swiftpm/
+
+# Local release credentials (App Store Connect key ids, team id)
+.env.release
+build/

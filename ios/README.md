@@ -13,6 +13,7 @@ same content as the web app.
 | `project.yml` | [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec — the source of truth for the Xcode project |
 | `scripts/sync-content.sh` | Copies the canonical content from `web/` into the app bundle |
 | `scripts/make-icon.py` | Regenerates the app icon from the brand font + red (`pip install Pillow`) |
+| `scripts/release.sh` | One-command archive + upload to TestFlight (run on a Mac) |
 
 The story content is the single source of truth in `web/content/projects.json`.
 Re-run `scripts/sync-content.sh` whenever it changes. Poster and painting images
@@ -48,17 +49,38 @@ swift test
 
 ## Shipping to TestFlight
 
-Not yet set up. The app is configured for it — bundle id `gallery.artstories.app`,
-automatic signing, and `ITSAppUsesNonExemptEncryption` set so uploads skip the
-export-compliance prompt — but distribution still needs, one time:
+Uploads run from your Mac with one command — no CI:
 
-1. An App Store Connect app record for `gallery.artstories.app`.
-2. A signing team selected in Xcode (or `DEVELOPMENT_TEAM` passed to the build).
-3. `Product ▸ Archive`, then **Distribute App ▸ TestFlight** — or `xcodebuild
-   archive` + `xcrun altool --upload-app` with an App Store Connect API key.
+```bash
+cd ios
+./scripts/release.sh
+```
 
-Unlike the Expo-based HAAM apps (which ship via `eas build` / `eas submit`), this
-is a native target, so archiving happens locally in Xcode or on a macOS CI runner.
+It syncs content, regenerates the project, runs the kit tests, archives, exports
+a signed `.ipa`, validates it, and uploads to TestFlight. The build number comes
+from the git commit count, so each upload increments automatically.
+
+### One-time setup
+
+1. **Tools:** Xcode and `brew install xcodegen`.
+2. **App record:** create the app in App Store Connect with bundle id
+   `gallery.artstories.app`.
+3. **API key:** create an App Store Connect API key and put the `.p8` at
+   `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`.
+4. **Credentials:** create `ios/.env.release` (gitignored):
+
+   ```bash
+   ASC_KEY_ID=XXXXXXXXXX
+   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   DEVELOPMENT_TEAM=XXXXXXXXXX
+   ```
+
+`ITSAppUsesNonExemptEncryption` is already set, so uploads skip the
+export-compliance questionnaire.
+
+> The Expo-based HAAM apps ship via `eas build` / `eas submit`. This is a native
+> target, so it archives locally with `xcodebuild` and uploads with `altool`
+> instead — same idea, one command, no CI.
 
 ## Relationship to the web app
 
