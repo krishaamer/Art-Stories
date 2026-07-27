@@ -62,6 +62,56 @@ final class ArtStoriesKitTests: XCTestCase {
         }
     }
 
+    // MARK: - Bundled artwork
+
+    func testEveryStoryHasABundledPoster() throws {
+        let store = try makeStore()
+        for project in store.projects {
+            XCTAssertNotNil(
+                project.posterURL(base: ProjectStore.defaultContentBase)
+                    .flatMap { $0.isFileURL ? $0 : nil },
+                "\(project.slug) has no bundled poster — run scripts/sync-content.sh"
+            )
+        }
+    }
+
+    func testBundledPosterFilesExistOnDisk() throws {
+        let store = try makeStore()
+        for project in store.projects {
+            guard let url = BundledArtwork.url(for: project.image?.url) else {
+                return XCTFail("no bundled artwork for \(project.slug)")
+            }
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        }
+    }
+
+    func testRemoteArtworkPathsAreNotTreatedAsBundled() {
+        XCTAssertNil(BundledArtwork.url(for: "https://cdn.example.com/a.jpg"))
+        XCTAssertNil(BundledArtwork.url(for: nil))
+        XCTAssertNil(BundledArtwork.url(for: ""))
+    }
+
+    func testUnsyncedPathFallsBackToTheRemoteURL() throws {
+        let store = try makeStore()
+        guard var project = store.projects.first else {
+            return XCTFail("expected at least one story")
+        }
+        // A path that was never synced must fall through to the content host
+        // rather than silently resolving to nothing.
+        project = Project(
+            id: project.id, slug: project.slug, lang: project.lang,
+            title: project.title, subtitle: project.subtitle, author: project.author,
+            body: project.body,
+            image: Project.Image(url: "/files/not-synced.jpg", width: nil,
+                                 height: nil, primaryColor: nil),
+            painting: nil, video: nil, link: nil,
+            createdAt: project.createdAt, updatedAt: project.updatedAt
+        )
+        let url = project.posterURL(base: ProjectStore.defaultContentBase)
+        XCTAssertEqual(url?.absoluteString,
+                       "https://www.artstories.gallery/files/not-synced.jpg")
+    }
+
     // MARK: - Story body conversion
 
     func testPlainTextStripsTagsAndDecodesEntities() {

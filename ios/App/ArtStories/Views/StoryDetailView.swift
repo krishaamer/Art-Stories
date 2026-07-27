@@ -32,7 +32,7 @@ struct StoryDetailView: View {
                 Divider().padding(.vertical, 4)
 
                 Text(strings.painting).font(.system(.title2, design: .serif))
-                PosterImage(url: project.paintingURL(base: model.contentBase),
+                PosterImage(url: project.artworkURL(base: model.contentBase),
                             placeholderColor: project.image?.primaryColor)
                     .aspectRatio(3.0 / 4.0, contentMode: .fit)
                     .frame(maxWidth: .infinity)

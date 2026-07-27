@@ -24,11 +24,21 @@ targets:
       path: App/ArtStories/Resources/Info.plist
       properties:
         CFBundleDisplayName: Art Stories
+        # Take the version from the build settings, so the values the release
+        # script passes actually reach the bundle instead of a hardcoded 1.0 (1).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Declares the app uses no non-exempt encryption, so App Store Connect
+        # skips the export-compliance questionnaire on every TestFlight upload.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: ""
+        # The app ships for iPad too (TARGETED_DEVICE_FAMILY 1,2), and iPad
+        # multitasking requires all four orientations — App Store validation
+        # rejects the bundle otherwise.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSAppTransportSecurity:
@@ -43,9 +53,50 @@ targets:
         SWIFT_VERSION: "5.9"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # Signing is left to whoever builds: set your team in Xcode (or pass
-        # DEVELOPMENT_TEAM=...) before archiving for TestFlight.
+        # Same Apple Developer team as the other HAAM apps.
+        DEVELOPMENT_TEAM: QDKYG4BFAD
+        # Debug builds run on the simulator, which signs ad-hoc.
         CODE_SIGN_STYLE: Automatic
       configs:
         Release:
           SWIFT_COMPILATION_MODE: wholemodule
+          # Distribution builds sign manually against the App Store profile
+          # that scripts/ensure-appstore-profile.mjs installs — there is no
+          # Apple ID in Xcode on the build machine for automatic signing.
+          #
+          # These live here rather than on the xcodebuild command line because
+          # command-line settings also hit the SwiftPM resource-bundle target,
+          # which cannot take a provisioning profile.
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution: Haamer Ventures OU (QDKYG4BFAD)"
+          PROVISIONING_PROFILE_SPECIFIER: ArtStoriesAppStore
+
+  # Drives the real app on a simulator: proves the grid renders and that
+  # tapping a story opens its detail screen. Not part of the shipped archive.
+  ArtStoriesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: ArtStories
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.gallery.artstories.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ArtStories
+
+schemes:
+  ArtStories:
+    build:
+      targets:
+        ArtStories: all
+        ArtStoriesUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ArtStoriesUITests
+    archive:
+      config: Release

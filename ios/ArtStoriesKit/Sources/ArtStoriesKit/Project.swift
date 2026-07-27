@@ -42,6 +42,19 @@ public extension Project {
         Self.resolve(painting?.url ?? image?.url, base: base)
     }
 
+    /// Poster to display: the copy shipped in the app bundle when it exists,
+    /// otherwise the remote URL. Artwork is bundled by `sync-content.sh` so
+    /// the app renders offline and doesn't depend on the site being live.
+    func posterURL(base: URL) -> URL? {
+        BundledArtwork.url(for: image?.url) ?? imageURL(base: base)
+    }
+
+    /// Same preference order for the full artwork shown on the detail screen.
+    func artworkURL(base: URL) -> URL? {
+        BundledArtwork.url(for: painting?.url ?? image?.url)
+            ?? paintingURL(base: base)
+    }
+
     var videoURL: URL? {
         guard let video, let url = URL(string: video) else { return nil }
         return url

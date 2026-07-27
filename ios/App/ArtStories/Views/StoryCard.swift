@@ -8,7 +8,7 @@ struct StoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PosterImage(url: project.imageURL(base: base),
+            PosterImage(url: project.posterURL(base: base),
                         placeholderColor: project.image?.primaryColor)
                 .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -28,13 +28,39 @@ struct StoryCard: View {
     }
 }
 
-/// Remote image with a colored placeholder taken from the artwork's dominant
-/// color, matching the web app's card background behavior.
+/// Artwork with a colored placeholder taken from the image's dominant color,
+/// matching the web app's card background behavior.
+///
+/// Posters normally ship in the app bundle, so the common path is a local file
+/// loaded directly; `AsyncImage` is only used for genuinely remote URLs.
 struct PosterImage: View {
     let url: URL?
     var placeholderColor: String?
 
     var body: some View {
+        // `Color.clear` takes whatever size the caller's aspect ratio proposes,
+        // giving the overlaid artwork a bounded frame to fill and be clipped
+        // against. Scaling the image directly leaves it unbounded, so it
+        // spills out past the card.
+        Color.clear
+            .overlay {
+                if let bundled {
+                    bundled.resizable().scaledToFill()
+                } else {
+                    remote
+                }
+            }
+            .clipped()
+    }
+
+    /// Bundled artwork, decoded straight off disk.
+    private var bundled: Image? {
+        guard let url, url.isFileURL,
+              let image = UIImage(contentsOfFile: url.path) else { return nil }
+        return Image(uiImage: image)
+    }
+
+    private var remote: some View {
         AsyncImage(url: url) { phase in
             switch phase {
             case .success(let image):
@@ -45,7 +71,6 @@ struct PosterImage: View {
                 placeholder.overlay(ProgressView())
             }
         }
-        .clipped()
     }
 
     private var placeholder: some View {

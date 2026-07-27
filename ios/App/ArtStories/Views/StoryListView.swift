@@ -50,12 +50,18 @@ struct StoryListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Picker("Language", selection: $model.locale) {
-                        ForEach(model.store.availableLocales) { locale in
-                            Text(locale.displayName).tag(locale)
+                    // A bare Picker stretches across the whole bar here; a Menu
+                    // wrapping it keeps the control compact.
+                    Menu {
+                        Picker("Language", selection: $model.locale) {
+                            ForEach(model.store.availableLocales) { locale in
+                                Text(locale.displayName).tag(locale)
+                            }
                         }
+                    } label: {
+                        Label(model.locale.displayName, systemImage: "globe")
+                            .labelStyle(.titleAndIcon)
                     }
-                    .pickerStyle(.menu)
                 }
             }
         }

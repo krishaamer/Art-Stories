@@ -11,7 +11,12 @@ let package = Package(
     targets: [
         .target(
             name: "ArtStoriesKit",
-            resources: [.process("Resources/projects.json")]
+            resources: [
+                .process("Resources/projects.json"),
+                // Copied verbatim (not processed) so the directory structure
+                // survives and lookups can be scoped to the subdirectory.
+                .copy("Resources/Posters"),
+            ]
         ),
         .testTarget(
             name: "ArtStoriesKitTests",

@@ -18,12 +18,20 @@ public struct ProjectStore: Sendable {
         self.projects = try JSONDecoder().decode([Project].self, from: data)
     }
 
-    /// Load from a bundle (defaults to the package's resource bundle).
-    public init(bundle: Bundle = .module) throws {
+    /// Load from a specific bundle.
+    public init(bundle: Bundle) throws {
         guard let url = bundle.url(forResource: "projects", withExtension: "json") else {
             throw LoadError.resourceNotFound
         }
         try self.init(data: Data(contentsOf: url))
+    }
+
+    /// Load from the package's own resource bundle.
+    ///
+    /// `Bundle.module` is internal to the module, so it can't be spelled as a
+    /// default argument on a public initializer — hence the separate overload.
+    public init() throws {
+        try self.init(bundle: .module)
     }
 
     public enum LoadError: Error { case resourceNotFound }

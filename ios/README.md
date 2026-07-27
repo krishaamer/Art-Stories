@@ -10,15 +10,22 @@ same content as the web app.
 | `App/` | SwiftUI app target — `@main` entry, list/detail views, theme |
 | `ArtStoriesKit/` | Swift package: `Project` model, `ProjectStore`, localization — pure Foundation, unit-tested |
 | `ArtStoriesKit/Sources/ArtStoriesKit/Resources/projects.json` | Bundled content (a copy of `web/content/projects.json`) |
+| `ArtStoriesKit/Sources/ArtStoriesKit/Resources/Posters/` | Bundled artwork (copies of the images in `web/public/files`) |
+| `UITests/` | Simulator smoke test: the grid renders and a story opens |
 | `project.yml` | [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec — the source of truth for the Xcode project |
-| `scripts/sync-content.sh` | Copies the canonical content from `web/` into the app bundle |
+| `scripts/sync-content.sh` | Copies the canonical content and artwork from `web/` into the app bundle |
 | `scripts/make-icon.py` | Regenerates the app icon from the brand font + red (`pip install Pillow`) |
-| `scripts/release.sh` | One-command archive + upload to TestFlight (run on a Mac) |
+| `scripts/release-ios-testflight.sh` | One-command archive + upload to TestFlight (run on a Mac) |
 
 The story content is the single source of truth in `web/content/projects.json`.
-Re-run `scripts/sync-content.sh` whenever it changes. Poster and painting images
-are loaded over the network from the deployed site
-(`https://www.artstories.gallery`) via `AsyncImage`.
+Re-run `scripts/sync-content.sh` whenever it changes.
+
+Artwork ships inside the app. `projects.json` stores site-relative paths
+(`/files/…`) that the web app serves from `web/public`, but that host
+(`artstories.gallery`) does not currently resolve, so the sync script copies
+every referenced image into the bundle. The app prefers the bundled copy and
+falls back to loading `https://www.artstories.gallery` over the network if a
+path was never synced — so it renders offline either way.
 
 ## Requirements
 
@@ -47,40 +54,53 @@ swift test
 > The `ArtStoriesKit` package is pure Foundation, so its tests run from the
 > command line. The SwiftUI `App/` target requires Xcode to build.
 
+The UI test drives the app on a simulator and attaches screenshots of the grid
+and a story:
+
+```bash
+cd ios
+xcodebuild test -project ArtStories.xcodeproj -scheme ArtStories \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
 ## Shipping to TestFlight
 
 Uploads run from your Mac with one command — no CI:
 
 ```bash
 cd ios
-./scripts/release.sh
+./scripts/release-ios-testflight.sh
 ```
 
-It syncs content, regenerates the project, runs the kit tests, archives, exports
-a signed `.ipa`, validates it, and uploads to TestFlight. The build number comes
-from the git commit count, so each upload increments automatically.
+It syncs content and artwork, regenerates the project, runs the kit tests,
+archives, exports a signed `.ipa`, validates it, and uploads to TestFlight. The
+build number is a UTC timestamp (`date -u +%Y%m%d%H%M`), so every upload is
+unique and increasing.
+
+Re-upload an `.ipa` that was already exported, without rebuilding:
+
+```bash
+IPA_PATH=build/ios-testflight-<n>/export/ArtStories.ipa ./scripts/release-ios-testflight.sh
+```
 
 ### One-time setup
 
 1. **Tools:** Xcode and `brew install xcodegen`.
 2. **App record:** create the app in App Store Connect with bundle id
    `co.gallery.artstories.app`.
-3. **API key:** create an App Store Connect API key and put the `.p8` at
-   `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`.
-4. **Credentials:** create `ios/.env.release` (gitignored):
+3. **API key:** the shared HAAM App Store Connect key, at
+   `~/.appstoreconnect/private_keys/ApiKey_S4QR30J5JUBM.p8`.
 
-   ```bash
-   ASC_KEY_ID=XXXXXXXXXX
-   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-   DEVELOPMENT_TEAM=XXXXXXXXXX
-   ```
+Team, key, and issuer default to the same values the other HAAM apps use, so
+there is nothing to configure per-checkout. Override with `APPLE_TEAM_ID`,
+`ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, or `ASC_API_KEY_PATH` if that changes.
 
 `ITSAppUsesNonExemptEncryption` is already set, so uploads skip the
 export-compliance questionnaire.
 
-> The Expo-based HAAM apps ship via `eas build` / `eas submit`. This is a native
-> target, so it archives locally with `xcodebuild` and uploads with `altool`
-> instead — same idea, one command, no CI.
+> Same shape as the Expo-based HAAM apps' `release-ios-testflight.sh`: archive
+> locally with `xcodebuild`, upload with `altool`. This target is native SwiftUI,
+> so it runs `xcodegen` instead of `expo prebuild` + `pod install`.
 
 ## Relationship to the web app
 
