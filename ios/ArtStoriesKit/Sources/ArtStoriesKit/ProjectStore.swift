@@ -29,19 +29,19 @@ public struct ProjectStore: Sendable {
     public enum LoadError: Error { case resourceNotFound }
 
     /// Stories for a locale, oldest first (same ordering as the web grid).
-    public func stories(for locale: Locale) -> [Project] {
+    public func stories(for locale: ContentLocale) -> [Project] {
         projects
             .filter { $0.lang == locale.rawValue }
             .sorted { ($0.createdAt ?? "") < ($1.createdAt ?? "") }
     }
 
-    public func story(locale: Locale, slug: String) -> Project? {
+    public func story(locale: ContentLocale, slug: String) -> Project? {
         projects.first { $0.lang == locale.rawValue && $0.slug == slug }
     }
 
     /// Locales that actually have at least one story.
-    public var availableLocales: [Locale] {
-        Locale.allCases.filter { locale in
+    public var availableLocales: [ContentLocale] {
+        ContentLocale.allCases.filter { locale in
             projects.contains { $0.lang == locale.rawValue }
         }
     }

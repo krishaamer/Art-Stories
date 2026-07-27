@@ -16,7 +16,7 @@ struct ArtStoriesApp: App {
 /// App-wide state: the loaded content and the selected locale.
 final class AppModel: ObservableObject {
     let store: ProjectStore
-    @Published var locale: Locale
+    @Published var locale: ContentLocale
 
     init() {
         // Content is bundled with ArtStoriesKit; if decoding ever fails we fall

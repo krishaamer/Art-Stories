@@ -54,11 +54,52 @@ final class ArtStoriesKitTests: XCTestCase {
     }
 
     func testAllStringsProvidedForEveryLocale() {
-        for locale in Locale.allCases {
+        for locale in ContentLocale.allCases {
             let s = Strings.of(locale)
             XCTAssertFalse(s.siteTitle.isEmpty)
             XCTAssertFalse(s.painting.isEmpty)
             XCTAssertFalse(s.film.isEmpty)
+        }
+    }
+
+    // MARK: - Story body conversion
+
+    func testPlainTextStripsTagsAndDecodesEntities() {
+        let html = "<p>Me &amp; my friend</p><p>Second &ldquo;line&rdquo;</p>"
+        let text = StoryText.plainText(from: html)
+        XCTAssertEqual(text, "Me & my friend\n\nSecond “line”")
+    }
+
+    func testPlainTextDropsEmbedsEntirely() {
+        let html = #"<p>Before</p><iframe src="//instagram.com/p/x/embed/"></iframe><p>After</p>"#
+        let text = StoryText.plainText(from: html)
+        XCTAssertFalse(text.lowercased().contains("iframe"))
+        XCTAssertFalse(text.contains("instagram.com"))
+        XCTAssertTrue(text.contains("Before"))
+        XCTAssertTrue(text.contains("After"))
+    }
+
+    func testPlainTextTurnsLineBreaksIntoNewlines() {
+        XCTAssertEqual(StoryText.plainText(from: "a<br>b"), "a\nb")
+    }
+
+    func testPlainTextCollapsesExcessBlankLines() {
+        let text = StoryText.plainText(from: "<p>a</p><p></p><p></p><p>b</p>")
+        XCTAssertFalse(text.contains("\n\n\n"))
+    }
+
+    func testEveryBundledBodyConvertsWithoutResidualMarkup() throws {
+        let store = try makeStore()
+        for project in store.projects {
+            let text = StoryText.plainText(from: project.body)
+            XCTAssertNil(
+                text.range(of: "<[a-zA-Z/][^>]*>", options: .regularExpression),
+                "residual markup in \(project.slug)"
+            )
+            XCTAssertNil(
+                text.range(of: "&[a-z]+;", options: .regularExpression),
+                "residual entity in \(project.slug)"
+            )
         }
     }
 }

@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import ArtStoriesKit
 
 /// Full story: body text, the painting, and the film — the iOS counterpart of
@@ -51,6 +50,22 @@ struct StoryDetailView: View {
                     }
                     .tint(Color.brand)
                 }
+
+                if !related.isEmpty {
+                    Divider().padding(.vertical, 4)
+                    Text(strings.moreArt).font(.system(.title2, design: .serif))
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 140), spacing: 12)],
+                        spacing: 12
+                    ) {
+                        ForEach(related) { other in
+                            NavigationLink(value: other) {
+                                StoryCard(project: other, base: model.contentBase)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
             }
             .padding()
         }
@@ -58,36 +73,33 @@ struct StoryDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// The other stories in this language, matching the web page's "More art".
+    private var related: [Project] {
+        model.store.stories(for: model.locale).filter { $0.id != project.id }
+    }
+
     private func displayHost(_ url: URL) -> String {
-        url.host()?.replacingOccurrences(of: "www.", with: "") ?? url.absoluteString
+        guard let host = url.host else { return url.absoluteString }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 }
 
-/// Renders the legacy HTML story body. Uses `NSAttributedString`'s HTML
-/// importer; if that fails (or on stripping), shows the tags removed.
+/// Renders a legacy HTML story body as readable prose.
+///
+/// The conversion is done once when the view appears (rather than in a computed
+/// property) so scrolling a long story doesn't re-strip the markup each frame.
 struct StoryBodyText: View {
     let html: String
 
+    @State private var text: String = ""
+
     var body: some View {
-        Text(rendered)
+        Text(text)
             .font(.system(.body, design: .serif))
             .lineSpacing(6)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var rendered: AttributedString {
-        if let data = html.data(using: .utf8),
-           let ns = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html,
-                          .characterEncoding: String.Encoding.utf8.rawValue],
-                documentAttributes: nil),
-           let attributed = try? AttributedString(ns, including: \.uiKit) {
-            return attributed
-        }
-        // Fallback: strip tags for a plain-text approximation.
-        let stripped = html.replacingOccurrences(
-            of: "<[^>]+>", with: "", options: .regularExpression)
-        return AttributedString(stripped)
+            .task(id: html) {
+                text = StoryText.plainText(from: html)
+            }
     }
 }

@@ -12,6 +12,7 @@ same content as the web app.
 | `ArtStoriesKit/Sources/ArtStoriesKit/Resources/projects.json` | Bundled content (a copy of `web/content/projects.json`) |
 | `project.yml` | [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec — the source of truth for the Xcode project |
 | `scripts/sync-content.sh` | Copies the canonical content from `web/` into the app bundle |
+| `scripts/make-icon.py` | Regenerates the app icon from the brand font + red (`pip install Pillow`) |
 
 The story content is the single source of truth in `web/content/projects.json`.
 Re-run `scripts/sync-content.sh` whenever it changes. Poster and painting images
@@ -44,6 +45,20 @@ swift test
 
 > The `ArtStoriesKit` package is pure Foundation, so its tests run from the
 > command line. The SwiftUI `App/` target requires Xcode to build.
+
+## Shipping to TestFlight
+
+Not yet set up. The app is configured for it — bundle id `gallery.artstories.app`,
+automatic signing, and `ITSAppUsesNonExemptEncryption` set so uploads skip the
+export-compliance prompt — but distribution still needs, one time:
+
+1. An App Store Connect app record for `gallery.artstories.app`.
+2. A signing team selected in Xcode (or `DEVELOPMENT_TEAM` passed to the build).
+3. `Product ▸ Archive`, then **Distribute App ▸ TestFlight** — or `xcodebuild
+   archive` + `xcrun altool --upload-app` with an App Store Connect API key.
+
+Unlike the Expo-based HAAM apps (which ship via `eas build` / `eas submit`), this
+is a native target, so archiving happens locally in Xcode or on a macOS CI runner.
 
 ## Relationship to the web app
 

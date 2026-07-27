@@ -1,14 +1,14 @@
 import Foundation
 
 /// Supported content languages, matching the web app's locales.
-public enum Locale: String, CaseIterable, Identifiable, Sendable {
+public enum ContentLocale: String, CaseIterable, Identifiable, Sendable {
     case en
     case et
     case pt
 
     public var id: String { rawValue }
 
-    public static let `default`: Locale = .en
+    public static let `default`: ContentLocale = .en
 
     /// Endonym shown in the language switcher.
     public var displayName: String {
@@ -29,7 +29,7 @@ public struct Strings: Sendable {
     public let moreArt: String
     public let notFound: String
 
-    public static func of(_ locale: Locale) -> Strings {
+    public static func of(_ locale: ContentLocale) -> Strings {
         switch locale {
         case .en:
             return Strings(siteTitle: "Art Stories", tagline: "Be more creative",

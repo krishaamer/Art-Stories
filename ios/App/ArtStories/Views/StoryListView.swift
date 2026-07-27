@@ -19,15 +19,27 @@ struct StoryListView: View {
                         .foregroundStyle(Color.brand)
                         .padding(.top, 8)
 
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(model.store.stories(for: model.locale)) { project in
-                            NavigationLink(value: project) {
-                                StoryCard(project: project, base: model.contentBase)
-                            }
-                            .buttonStyle(.plain)
+                    let stories = model.store.stories(for: model.locale)
+
+                    if stories.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(systemName: "paintpalette")
+                                .font(.largeTitle)
+                                .foregroundStyle(.secondary)
+                            Text(strings.notFound).foregroundStyle(.secondary)
                         }
+                        .padding(.top, 48)
+                    } else {
+                        LazyVGrid(columns: columns, spacing: 16) {
+                            ForEach(stories) { project in
+                                NavigationLink(value: project) {
+                                    StoryCard(project: project, base: model.contentBase)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal)
                     }
-                    .padding(.horizontal)
                 }
                 .padding(.bottom, 32)
             }
@@ -37,7 +49,7 @@ struct StoryListView: View {
                 StoryDetailView(project: project)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Picker("Language", selection: $model.locale) {
                         ForEach(model.store.availableLocales) { locale in
                             Text(locale.displayName).tag(locale)
