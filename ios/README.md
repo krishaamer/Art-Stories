@@ -64,7 +64,7 @@ from the git commit count, so each upload increments automatically.
 
 1. **Tools:** Xcode and `brew install xcodegen`.
 2. **App record:** create the app in App Store Connect with bundle id
-   `gallery.artstories.app`.
+   `co.gallery.artstories.app`.
 3. **API key:** create an App Store Connect API key and put the `.p8` at
    `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`.
 4. **Credentials:** create `ios/.env.release` (gitignored):

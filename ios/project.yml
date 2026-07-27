@@ -3,7 +3,7 @@
 # this spec is the source of truth so the project is reproducible and diff-able.
 name: ArtStories
 options:
-  bundleIdPrefix: gallery.artstories
+  bundleIdPrefix: co.gallery.artstories
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -35,7 +35,7 @@ targets:
           NSAllowsArbitraryLoads: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: gallery.artstories.app
+        PRODUCT_BUNDLE_IDENTIFIER: co.gallery.artstories.app
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
