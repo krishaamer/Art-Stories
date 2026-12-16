@@ -10,11 +10,11 @@ const pages = {
   pt: 'https://www.artstories.gallery/pt/',
 } as const;
 const labels = {
-  en: ['Analytics preferences', 'Allow Google Analytics to count visits to this homepage? Allow saves a random browser ID. Decline removes it and stops measurement. Only the public homepage is measured.', 'Allow', 'Decline', 'Allowed', 'Declined'],
-  et: ['Statistika seaded', 'Kas lubad Google Analyticsil loendada selle avalehe külastusi? Lubamisel salvestame juhusliku brauseritunnuse. Keeldumisel kustutame tunnuse ja lõpetame külastuste loendamise.', 'Luba', 'Keeldu', 'Lubatud', 'Keelatud'],
-  pt: ['Preferências de estatísticas', 'Permite que o Google Analytics conte visitas a esta página inicial? Se permitir, guardamos um identificador aleatório no navegador. Se recusar, apagamos o identificador e deixamos de contar as visitas.', 'Permitir', 'Recusar', 'Permitido', 'Recusado'],
+  en: ['Analytics preferences', 'Allow Google Analytics + Vercel to count visits to this homepage? Allow saves a random browser ID. Decline removes it and stops measurement. Only the public homepage is measured.', 'Allow', 'Decline', 'Allowed', 'Declined'],
+  et: ['Statistika seaded', 'Kas lubad Google Analyticsil ja Vercelil loendada selle avalehe külastusi? Lubamisel salvestame juhusliku brauseritunnuse. Keeldumisel kustutame tunnuse ja lõpetame külastuste loendamise.', 'Luba', 'Keeldu', 'Lubatud', 'Keelatud'],
+  pt: ['Preferências de estatísticas', 'Permite que o Google Analytics + Vercel conte visitas a esta página inicial? Se permitir, guardamos um identificador aleatório no navegador. Se recusar, apagamos o identificador e deixamos de contar as visitas.', 'Permitir', 'Recusar', 'Permitido', 'Recusado'],
 } as const;
-const key = 'haam-project-analytics-consent';
+const key = 'haam-project-analytics-consent-v2';
 type Choice = 'granted' | 'denied' | null;
 const browserKey = 'haam-project-analytics-client';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -69,6 +69,7 @@ export default function HomeAnalytics({ locale }: { locale: keyof typeof pages }
   const [client, setClient] = useState('');
 
   function apply(value: Choice) {
+    if (value === "granted") countPublicView();
     setChoice(value);
     setClient(value === 'granted' ? browserId() : '');
   }
@@ -126,4 +127,45 @@ export default function HomeAnalytics({ locale }: { locale: keyof typeof pages }
       )}
     </details>
   );
+}
+
+// One opted-in production pageview. Keep automatic SPA, form and referrer
+// tracking out of the parent document and recheck consent after loading.
+function countPublicView() {
+  const page = location.href;
+  function eligibleForView() {
+    try {
+      return window.top === window && location.protocol === "https:" &&
+        ["www.artstories.gallery"].includes(location.host) &&
+        location.href === page && page === location.origin + location.pathname &&
+        navigator.doNotTrack !== "1" &&
+        !("globalPrivacyControl" in navigator && navigator.globalPrivacyControl) &&
+        (localStorage.getItem("haam-project-analytics-consent-v2") === "granted");
+    } catch { return false; }
+  }
+  if (!eligibleForView() || document.getElementById("public-view-counter")) return;
+  const frame = document.createElement("iframe");
+  frame.id = "public-view-counter";
+  frame.title = "Optional Vercel pageview";
+  frame.hidden = true;
+  frame.referrerPolicy = "no-referrer";
+  document.body.append(frame);
+  const doc = frame.contentDocument;
+  if (!doc || !frame.contentWindow) return;
+  const script = doc.createElement("script");
+  script.src = location.origin + "/_vercel/insights/script.js";
+  script.referrerPolicy = "no-referrer";
+  script.dataset.endpoint = location.origin + "/_vercel/insights";
+  script.dataset.disableAutoTrack = "1";
+  let sent = false;
+  Object.assign(frame.contentWindow, { vaq: [
+    ["beforeSend", (event: { type: string }) => {
+      if (sent || event.type !== "pageview" || !eligibleForView()) return null;
+      sent = true;
+      return { type: "pageview", url: page };
+    }],
+    ["pageview", {}],
+  ] });
+  script.onerror = () => frame.remove();
+  doc.head.append(script);
 }
