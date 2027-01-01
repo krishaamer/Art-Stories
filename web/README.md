@@ -3,7 +3,7 @@
 **Soia Atxi** — Wê: stories told through paintings and film, from São Tomé e Príncipe.
 
 This is the modern rewrite of the original 2016 site. The original Meteor app is preserved
-untouched in [`archive/meteor-app/`](archive/) — see [`archive/README.md`](archive/README.md).
+untouched in [`../archive/meteor-app/`](../archive/meteor-app/) — see [`../archive/README.md`](../archive/README.md).
 
 ## Stack
 
