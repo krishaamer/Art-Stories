@@ -1,13 +1,16 @@
-# next.js
-/.next/
-/out/
-/node_modules/
+# Dependencies & build output (web app lives in web/)
+node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo
+
+# iOS build output is covered by ios/.gitignore
 
 # misc
 .DS_Store
-*.tsbuildinfo
-next-env.d.ts
 
-# legacy deployment config (kept out of the repo historically)
+# legacy deployment config (kept out of the repo root historically;
+# the archived copy under archive/meteor-app/ is intentionally committed)
 settings.json
-mup.js
+/mup.js

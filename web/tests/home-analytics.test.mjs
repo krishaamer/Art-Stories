@@ -1,4 +1,4 @@
-// Run from the project root with node --test tests/home-analytics.test.mjs.
+// Run from web/ with node --test tests/home-analytics.test.mjs.
 // The real Google script is never requested during these tests.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
